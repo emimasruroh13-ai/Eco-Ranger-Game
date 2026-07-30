@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 Eco Ranger Game - Misi Penjaga Keseimbangan Ekosistem</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandGreen: '#2e7d32',
+                        brandLime: '#8bc34a',
+                        brandYellow: '#fbc02d',
+                        brandOrange: '#f57c00',
+                        brandSky: '#0288d1',
+                        brandWood: '#795548',
+                        brandBg: '#f1f8e9'
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        jakarta: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+            background-color: #e8f5e9;
+            background-image: radial-gradient(#c8e6c9 1.5px, transparent 1.5px), radial-gradient(#c8e6c9 1.5px, #e8f5e9 1.5px);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        .bounce-gentle {
+            animation: bounceGentle 2.5s infinite ease-in-out;
+        }
+
+        @keyframes bounceGentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .float-leaf {
+            animation: floatLeaf 4s infinite ease-in-out alternate;
+        }
+
+        @keyframes floatLeaf {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-15px) rotate(12deg); }
+        }
+
+        .pulse-glow {
+            animation: pulseGlow 1.8s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            from { box-shadow: 0 0 12px rgba(139, 195, 74, 0.4); }
+            to { box-shadow: 0 0 28px rgba(139, 195, 74, 0.9); }
+        }
+
+        .drop-zone {
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #2e7d32;
+            background-color: #dcedc8;
+            transform: scale(1.03);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e8f5e9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8bc34a;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between">
+
+    <!-- Navigation Header -->
+    <header class="bg-gradient-to-r from-emerald-700 via-green-600 to-teal-700 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+            <!-- Title Header -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 md:w-11 md:h-11 bg-yellow-400 rounded-2xl flex items-center justify-center text-xl md:text-2xl shadow-md border-2 border-white/80 shrink-0">
+                    🌿
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm md:text-base text-yellow-300 tracking-wide leading-tight">
+                        Misi Penjaga Keseimbangan Ekosistem
+                    </h1>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="bg-emerald-900/80 border border-emerald-400/40 text-yellow-300 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-inner">Kelas 5 SD</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header Controls & Tools -->
+            <div class="flex items-center gap-1.5 md:gap-2.5">
+                <!-- Score Tool -->
+                <div class="bg-emerald-900/70 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-emerald-400/30 flex items-center gap-2 shadow-inner">
+                    <i class="fa-solid fa-star text-yellow-400 text-base md:text-lg animate-pulse"></i>
+                    <div class="flex flex-col">
+                        <span class="text-[9px] uppercase tracking-wider text-emerald-200 font-bold leading-none">Skor</span>
+                        <span id="score-display" class="font-black text-base md:text-lg text-yellow-300 leading-tight">0</span>
+                    </div>
+                </div>
+
+                <!-- Music/Sound Toggle Tool -->
+                <button id="sound-toggle" onclick="toggleSound()" class="bg-emerald-900/70 hover:bg-emerald-800/80 active:scale-95 text-yellow-300 px-3 py-2 rounded-2xl border border-emerald-400/30 transition-all shadow-sm flex items-center gap-1.5 text-xs font-bold" title="Aktifkan/Matikan Musik & Suara">
+                    <i id="sound-icon" class="fa-solid fa-music animate-bounce text-sm"></i>
+                    <span id="sound-label" class="hidden sm:inline">Musik: ON</span>
+                </button>
+
+                <!-- Instructions Button Tool -->
+                <button onclick="openInstructions()" class="bg-yellow-400 hover:bg-yellow-300 active:scale-95 text-emerald-950 font-extrabold px-3.5 py-2 rounded-2xl text-xs md:text-sm transition-all shadow-md flex items-center gap-1.5 border border-yellow-200">
+                    <i class="fa-solid fa-circle-question text-emerald-900"></i>
+                    <span class="hidden sm:inline">Petunjuk</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-emerald-950/70 h-2.5">
+            <div id="progress-bar" class="bg-gradient-to-r from-yellow-400 via-lime-400 to-emerald-300 h-full w-[0%] transition-all duration-500 rounded-r-full shadow-sm"></div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-5xl mx-auto px-4 py-6 flex-1 w-full flex flex-col justify-center">
+
+        <!-- COVER / INTRO SCREEN -->
+        <section id="screen-intro" class="bg-white rounded-3xl p-6 md:p-10 shadow-2xl border-4 border-emerald-400 text-center relative overflow-hidden my-auto">
+            <!-- Decorative Floating Nature Elements -->
+            <div class="absolute -top-8 -right-8 w-36 h-36 bg-yellow-200 rounded-full opacity-60 blur-xl pointer-events-none"></div>
+            <div class="absolute -bottom-8 -left-8 w-36 h-36 bg-emerald-200 rounded-full opacity-60 blur-xl pointer-events-none"></div>
+
+            <div class="absolute top-6 left-6 text-3xl float-leaf pointer-events-none">🌾</div>
+            <div class="absolute bottom-6 right-6 text-3xl float-leaf pointer-events-none" style="animation-delay: 1.5s;">🦋</div>
+            <div class="absolute top-12 right-12 text-3xl float-leaf pointer-events-none" style="animation-delay: 0.8s;">🍄</div>
+
+            <!-- Big Main Title & Illustration -->
+            <div class="max-w-2xl mx-auto mb-6">
+                <div class="text-6xl md:text-7xl mb-3 bounce-gentle">
+                    🌾 🐸 🐍 🦅
+                </div>
+                <h2 class="text-3xl md:text-5xl font-black text-emerald-900 tracking-tight leading-tight mb-3">
+                    Eco Ranger Game
+                </h2>
+                <p class="text-slate-600 text-base md:text-lg">
+                    Selamat datang, Detektif Cilik Lingkungan! Selesaikan 6 tantangan STREAM untuk mengumpulkan seluruh badge dan menjaga ekosistem hutan & sawah tetap seimbang.
+                </p>
+            </div>
+
+            <!-- Start Action Button -->
+            <div class="flex justify-center items-center mt-8">
+                <button onclick="startGame()" class="pulse-glow bg-gradient-to-r from-emerald-600 via-green-500 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xl md:text-2xl px-10 py-4.5 rounded-2xl shadow-xl transform transition hover:-translate-y-1 inline-flex items-center gap-3">
+                    <span>Mulai Pertualangan Misi</span>
+                    <i class="fa-solid fa-circle-play text-yellow-300 text-2xl"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- LEVEL 1: SCIENCE - MATCHING ROLES -->
+        <section id="level-1" class="hidden bg-white rounded-3xl p-6 shadow-xl border-4 border-emerald-400">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                <div>
+                    <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider">
+                        Level 1 • Science (Sains) 🔬
+                    </span>
+                    <h2 class="text-2xl font-black text-slate-800 mt-1">Mencocokkan Peran Makhluk Hidup</h2>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-slate-400 font-bold block">TARGET</span>
+                    <span class="text-sm font-bold text-emerald-600">Pasangkan 5 Makhluk Hidup!</span>
+                </div>
+            </div>
+
+            <p class="text-slate-600 text-sm mb-6 bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex items-center gap-2">
+                <span class="text-xl">💡</span>
+                <span><strong>Petunjuk:</strong> Klik satu kartu makhluk hidup di sebelah kiri, kemudian klik kotak peran yang sesuai di sebelah kanan!</span>
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-3" id="l1-organisms">
+                    <!-- Dynamic rendered by JS -->
+                </div>
+                <div class="space-y-3" id="l1-roles">
+                    <!-- Dynamic rendered by JS -->
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button id="l1-next-btn" onclick="nextLevel()" disabled class="bg-slate-300 text-slate-500 font-bold px-6 py-3 rounded-2xl text-base transition-all flex items-center gap-2 cursor-not-allowed">
+                    <span>Lanjut ke Level 2</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- LEVEL 2: ENGINEERING - DRAG & DROP FOOD CHAIN -->
+        <section id="level-2" class="hidden bg-white rounded-3xl p-6 shadow-xl border-4 border-amber-400">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                <div>
+                    <span class="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider">
+                        Level 2 • Engineering (Teknik & Rekayasa) ⚙️
+                    </span>
+                    <h2 class="text-2xl font-black text-slate-800 mt-1">Rancang Rantai Makanan Ekosistem Sawah</h2>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-slate-400 font-bold block">MISI</span>
+                    <span class="text-sm font-bold text-amber-600">Urutkan Aliran Energi</span>
+                </div>
+            </div>
+
+            <p class="text-slate-600 text-sm mb-4 bg-amber-50 p-3.5 rounded-xl border border-amber-200 flex items-center gap-2">
+                <span class="text-xl">🌾</span>
+                <span><strong>Petunjuk:</strong> Klik/Ketuk kartu organisme di bawah, lalu klik slot urutan (1-5) yang benar sesuai aliran energi!</span>
+            </p>
+
+            <!-- Target Slots Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 my-6" id="l2-target-slots">
+                <!-- Slots generated by JS -->
+            </div>
+
+            <!-- Source Cards Pool -->
+            <div class="bg-slate-100 p-4 rounded-2xl border-2 border-dashed border-slate-300">
+                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Pilihan Komponen Organisme:</h3>
+                <div class="flex flex-wrap gap-3 justify-center" id="l2-card-pool">
+                    <!-- Cards generated by JS -->
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-between items-center">
+                <button onclick="resetLevel2()" class="text-slate-500 hover:text-amber-600 text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Posisi
+                </button>
+                <button id="l2-next-btn" onclick="checkLevel2()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-8 py-3 rounded-2xl text-base transition-all shadow-md flex items-center gap-2">
+                    <span>Periksa Rangkaian Rantai</span>
+                    <i class="fa-solid fa-check"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- LEVEL 3: TECHNOLOGY - INTERACTIVE QUIZ -->
+        <section id="level-3" class="hidden bg-white rounded-3xl p-6 shadow-xl border-4 border-sky-400">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                <div>
+                    <span class="bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider">
+                        Level 3 • Technology (Teknologi Interactive Quiz) 💻
+                    </span>
+                    <h2 class="text-2xl font-black text-slate-800 mt-1">Kuis Cepat Produsen, Konsumen & Pengurai</h2>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-slate-400 font-bold block">SOAL</span>
+                    <span id="l3-question-counter" class="text-sm font-bold text-sky-600">1 / 4</span>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-gradient-to-br from-sky-50 to-indigo-50 p-6 rounded-2xl border border-sky-200 mb-6 text-center">
+                <div id="l3-icon" class="text-6xl mb-3">🌱</div>
+                <h3 id="l3-question-text" class="text-xl font-bold text-slate-800 mb-2">
+                    Loading soal...
+                </h3>
+                <p id="l3-hint" class="text-sm text-slate-500">Pilihlah jawaban yang paling tepat di bawah ini.</p>
+            </div>
+
+            <!-- Options Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="l3-options">
+                <!-- Options injected by JS -->
+            </div>
+
+            <div class="mt-6 text-right">
+                <button id="l3-next-btn" onclick="nextQuizQuestion()" class="hidden bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-3 rounded-2xl text-base transition-all shadow-md">
+                    <span>Soal Berikutnya</span>
+                    <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- LEVEL 4: READING & REASONING - IMPACT ANALYSIS -->
+        <section id="level-4" class="hidden bg-white rounded-3xl p-6 shadow-xl border-4 border-purple-400">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                <div>
+                    <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider">
+                        Level 4 • Reading & Reasoning (Penalaran Ekologi) 📖
+                    </span>
+                    <h2 class="text-2xl font-black text-slate-800 mt-1">Analisis Dampak Hilangnya Organisme</h2>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-slate-400 font-bold block">STUDI KASUS</span>
+                    <span class="text-sm font-bold text-purple-600">Ekosistem Sawah</span>
+                </div>
+            </div>
+
+            <!-- Narrative Card -->
+            <div class="bg-purple-50 p-5 rounded-2xl border border-purple-200 mb-6 flex flex-col md:flex-row items-center gap-5">
+                <div class="w-20 h-20 bg-purple-200 rounded-full flex items-center justify-center text-4xl shrink-0">
+                    🐍❌
+                </div>
+                <div>
+                    <h3 class="font-bold text-purple-900 text-lg mb-1">Skenario: "Pemburuan Ular Secara Berlebihan"</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Para pemburu menangkap hampir seluruh populasi <strong>Ular Sawah</strong> untuk diambil kulitnya. Akibatnya, keberadaan Ular di ekosistem sawah mendadak habis dan terancam punah!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Reasoning Questions -->
+            <div class="space-y-6" id="l4-questions">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button id="l4-submit-btn" onclick="checkLevel4()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-8 py-3 rounded-2xl text-base transition-all shadow-md flex items-center gap-2">
+                    <span>Kirim Analisis Penalaran</span>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- LEVEL 5: MATHEMATICS - POPULATION DATA & GRAPH -->
+        <section id="level-5" class="hidden bg-white rounded-3xl p-6 shadow-xl border-4 border-blue-400">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                <div>
+                    <span class="bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider">
+                        Level 5 • Mathematics (Matematika Populasi) 📐
+                    </span>
+                    <h2 class="text-2xl font-black text-slate-800 mt-1">Diagram & Perhitungan Populasi Hutan</h2>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-slate-400 font-bold block">DATA SET</span>
+                    <span class="text-sm font-bold text-blue-600">Sensus Ekosistem</span>
+                </div>
+            </div>
+
+            <!-- Visual Bar Graph -->
+            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 mb-6">
+                <h3 class="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-simple text-blue-500"></i> Diagram Jumlah Populasi di Hutan Konservasi:
+                </h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                            <span>🌳 Pohon Hijau (Produsen)</span>
+                            <span>120 Batang</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-6 rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full rounded-full transition-all duration-1000" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                            <span>🦌 Rusa (Konsumen 1)</span>
+                            <span>40 Ekor</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-6 rounded-full overflow-hidden">
+                            <div class="bg-amber-500 h-full rounded-full transition-all duration-1000" style="width: 33.3%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                            <span>🐺 Serigala (Konsumen 2)</span>
+                            <span>10 Ekor</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-6 rounded-full overflow-hidden">
+                            <div class="bg-rose-500 h-full rounded-full transition-all duration-1000" style="width: 8.3%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                            <span>🍄 Jamur Dekomposer</span>
+                            <span>60 Koloni</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-6 rounded-full overflow-hidden">
+                            <div class="bg-purple-500 h-full rounded-full transition-all duration-1000" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Math Questions Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="l5-questions">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button onclick="checkLevel5()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3 rounded-2xl text-base transition-all shadow-md flex items-center gap-2">
+                    <span>Periksa Hasil Perhitungan</span>
+                    <i class="fa-solid fa-calculator"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- LEVEL 6: ART - CREATIVE ECOSYSTEM PROJECT -->
+        <section id="level-6" class="hidden bg-white rounded-3xl p-6 shadow-xl border-4 border-pink-400">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                <div>
+                    <span class="bg-pink-100 text-pink-800 font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider">
+                        Level 6 • Art (Kreativitas Seni) 🎨
+                    </span>
+                    <h2 class="text-2xl font-black text-slate-800 mt-1">Bangun Ekosistem Impianmu</h2>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs text-slate-400 font-bold block">PROYEK FINAL</span>
+                    <span class="text-sm font-bold text-pink-600">Rancang Rantai Makanan</span>
+                </div>
+            </div>
+
+            <p class="text-slate-600 text-sm mb-4 bg-pink-50 p-3.5 rounded-xl border border-pink-200 flex items-center gap-2">
+                <span class="text-xl">🎨</span>
+                <span><strong>Misi Seni:</strong> Pilihlah organisme untuk setiap tingkatan rantai makanan (Produsen s/d Pengurai) dan beri nama ekosistem buatanmu sendiri!</span>
+            </p>
+
+            <div class="space-y-6">
+                <!-- Ecosystem Naming & Suggestions -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">1. Nama Ekosistem Buatanmu:</label>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                        <button onclick="setEcoName('Sawah Bahagia')" class="px-3.5 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold transition-all border border-emerald-300">🌾 Sawah Bahagia</button>
+                        <button onclick="setEcoName('Hutan Lestari')" class="px-3.5 py-1.5 bg-green-100 hover:bg-green-200 text-green-800 rounded-xl text-xs font-bold transition-all border border-green-300">🌲 Hutan Lestari</button>
+                        <button onclick="setEcoName('Pantai Bersih')" class="px-3.5 py-1.5 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-xl text-xs font-bold transition-all border border-sky-300">🏖️ Pantai Bersih</button>
+                    </div>
+                    <input type="text" id="l6-eco-name" placeholder="Atau ketik nama ekosistem pilihanmu di sini..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-pink-500 focus:outline-none font-bold text-slate-800">
+                </div>
+
+                <!-- Organism Selection per Role -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">2. Pilih Komponen Rantai Makanan:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 gap-3" id="l6-role-selectors">
+                        <!-- Dynamic rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Custom Food Chain Canvas Display -->
+                <div class="bg-gradient-to-r from-emerald-100 via-teal-50 to-cyan-100 p-5 rounded-2xl border-2 border-emerald-300 text-center">
+                    <h4 class="font-bold text-emerald-900 mb-3 text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-pink-500"></i> Visual Rantai Makanan Ekosistem:
+                    </h4>
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3" id="l6-chain-preview">
+                        <!-- Dynamic Custom Chain Preview -->
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">3. Janji Penjaga Ekosistem:</label>
+                    <input type="text" id="l6-eco-pledge" placeholder="Saya berjanji akan merawat tumbuhan & hewan agar alam tetap seimbang..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-pink-500 focus:outline-none text-sm text-slate-800">
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button onclick="finishGame()" class="pulse-glow bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black px-10 py-4 rounded-2xl text-lg transition-all shadow-lg flex items-center gap-3">
+                    <span>Selesaikan Misi & Ambil Penghargaan!</span>
+                    <i class="fa-solid fa-trophy text-yellow-300"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- FINAL SUMMARY SCREEN & REWARD -->
+        <section id="screen-summary" class="hidden bg-white rounded-3xl p-6 md:p-10 shadow-2xl border-8 border-yellow-400 text-center relative overflow-hidden">
+            <div class="absolute -top-12 -left-12 w-48 h-48 bg-yellow-300 rounded-full opacity-30 blur-2xl"></div>
+            <div class="absolute -bottom-12 -right-12 w-48 h-48 bg-emerald-400 rounded-full opacity-30 blur-2xl"></div>
+
+            <!-- Big Reward Header -->
+            <div class="inline-block bg-yellow-400 text-emerald-950 font-black px-8 py-3 rounded-full text-xl md:text-3xl uppercase tracking-widest shadow-lg mb-4 animate-bounce">
+                🎉 SELAMAT KAMU HEBAT! 🎉
+            </div>
+
+            <h2 class="text-3xl md:text-5xl font-black text-emerald-900 mb-2">
+                Pahlawan Ekosistem STREAM
+            </h2>
+            <p class="text-slate-600 text-sm md:text-base mb-6 max-w-lg mx-auto">
+                Kamu telah berhasil menyelesaikan seluruh misi pembelajaran interaktif dan menjaga keseimbangan alam!
+            </p>
+
+            <!-- Score Banner -->
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 rounded-2xl shadow-inner max-w-md mx-auto mb-6 flex items-center justify-around">
+                <div>
+                    <span class="text-xs text-emerald-200 font-bold block uppercase">TOTAL SKOR</span>
+                    <span id="final-score" class="text-4xl font-black text-yellow-300">0</span>
+                </div>
+                <div class="h-10 w-0.5 bg-emerald-400/50"></div>
+                <div>
+                    <span class="text-xs text-emerald-200 font-bold block uppercase">PREDIKAT</span>
+                    <span class="text-lg font-extrabold text-white">PENJAGA UTAMA 🌿</span>
+                </div>
+            </div>
+
+            <!-- Badges Unlocked Showcase -->
+            <div class="mb-8">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Badge Penghargaan Yang Berhasil Kamu Raih:</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 max-w-3xl mx-auto">
+                    <div class="bg-emerald-50 border-2 border-emerald-300 p-3 rounded-2xl text-center shadow-sm">
+                        <div class="text-3xl mb-1">🏅</div>
+                        <div class="text-xs font-bold text-emerald-900">Sains Master</div>
+                        <div class="text-[9px] text-emerald-600">Level 1 Complete</div>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-300 p-3 rounded-2xl text-center shadow-sm">
+                        <div class="text-3xl mb-1">⚙️</div>
+                        <div class="text-xs font-bold text-amber-900">Insinyur Rantai</div>
+                        <div class="text-[9px] text-amber-600">Level 2 Complete</div>
+                    </div>
+                    <div class="bg-sky-50 border-2 border-sky-300 p-3 rounded-2xl text-center shadow-sm">
+                        <div class="text-3xl mb-1">💻</div>
+                        <div class="text-xs font-bold text-sky-900">Pakar Teknologi</div>
+                        <div class="text-[9px] text-sky-600">Level 3 Complete</div>
+                    </div>
+                    <div class="bg-purple-50 border-2 border-purple-300 p-3 rounded-2xl text-center shadow-sm">
+                        <div class="text-3xl mb-1">🧠</div>
+                        <div class="text-xs font-bold text-purple-900">Detektif Alam</div>
+                        <div class="text-[9px] text-purple-600">Level 4 Complete</div>
+                    </div>
+                    <div class="bg-blue-50 border-2 border-blue-300 p-3 rounded-2xl text-center shadow-sm">
+                        <div class="text-3xl mb-1">📊</div>
+                        <div class="text-xs font-bold text-blue-900">Matematikawan</div>
+                        <div class="text-[9px] text-blue-600">Level 5 Complete</div>
+                    </div>
+                    <div class="bg-pink-50 border-2 border-pink-300 p-3 rounded-2xl text-center shadow-sm">
+                        <div class="text-3xl mb-1">🎨</div>
+                        <div class="text-xs font-bold text-pink-900">Seniman Alam</div>
+                        <div class="text-[9px] text-pink-600">Level 6 Complete</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eco Motivation Message Card -->
+            <div class="bg-amber-50 border-2 border-amber-300 p-5 rounded-2xl max-w-2xl mx-auto mb-8 text-left">
+                <h4 class="font-bold text-amber-900 mb-1 flex items-center gap-2">
+                    <span>💌</span> Pesan Motivasi Penjaga Keseimbangan Ekosistem:
+                </h4>
+                <p class="text-slate-700 text-sm leading-relaxed" id="summary-pledge-text">
+                    "Ingatlah, setiap hewan dan tumbuhan sekecil apapun memiliki peran penting dalam kehidupan. Jaga selalu kebersihan lingkungan, rawat pepohonan, dan jangan merusak habitat alam di sekitarmu!"
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap justify-center gap-4">
+                <button onclick="restartGame()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-6 py-3.5 rounded-2xl text-base transition-all shadow-md flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> Main Lagi
+                </button>
+                <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3.5 rounded-2xl text-base transition-all shadow-md flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i> Cetak Hasil Misi
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Instructions Modal -->
+    <div id="instructions-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-emerald-400 relative">
+            <button onclick="closeInstructions()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-xl w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-yellow-400 rounded-xl flex items-center justify-center text-xl">📖</div>
+                <h3 class="text-xl font-bold text-slate-800">Petunjuk Game STREAM</h3>
+            </div>
+
+            <div class="space-y-3 text-sm text-slate-600 mb-6 leading-relaxed max-h-80 overflow-y-auto pr-1">
+                <p><strong>1. Science (Level 1):</strong> Hubungkan makhluk hidup dengan perannya (Produsen, Konsumen 1-3, Pengurai).</p>
+                <p><strong>2. Engineering (Level 2):</strong> Menyusun urutan rantai makanan yang tepat dari pembuat makanan hingga pengurai.</p>
+                <p><strong>3. Technology (Level 3):</strong> Jawab kuis interaktif dengan cepat dan tepat.</p>
+                <p><strong>4. Reading (Level 4):</strong> Analisis peristiwa hilangnya salah satu organisme pada rantai makanan.</p>
+                <p><strong>5. Mathematics (Level 5):</strong> Baca grafik populasi dan hitung angka sederhananya.</p>
+                <p><strong>6. Art (Level 6):</strong> Kreasikan nama dan rantai makanan ekosistem buatanmu sendiri!</p>
+            </div>
+
+            <button onclick="closeInstructions()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition-all shadow-md">
+                Saya Mengerti! 👍
+            </button>
+        </div>
+    </div>
+
+    <!-- Notification Toast Modal -->
+    <div id="toast-modal" class="fixed bottom-6 right-6 z-50 transform translate-y-32 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="toast-content" class="bg-slate-800 text-white font-bold px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border-2 border-yellow-400">
+            <span id="toast-icon" class="text-2xl">✨</span>
+            <span id="toast-message" class="text-sm">Pesan Feedback</span>
+        </div>
+    </div>
+
+    <script>
+        /* State Variables */
+        let currentLevel = 0;
+        let score = 0;
+        let soundEnabled = true;
+        let isBGMPlaying = false;
+        let bgmTimer = null;
+        let bgmStep = 0;
+
+        /* Web Audio Synthesizer Engine for SD sound effects & BGM */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Chord Progression: C - G - Am - F
+        const chords = [
+            { name: 'C', bass: 130.81, arp: [261.63, 329.63, 392.00, 523.25] },  // C4, E4, G4, C5
+            { name: 'G', bass: 98.00,  arp: [196.00, 246.94, 293.66, 392.00] },  // G3, B3, D4, G4
+            { name: 'Am', bass: 110.00, arp: [220.00, 261.63, 329.63, 440.00] },  // A3, C4, E4, A4
+            { name: 'F', bass: 87.31,  arp: [174.61, 220.00, 261.63, 349.23] }   // F3, A3, C4, F4
+        ];
+
+        // Cheerful Melody Sequence (16-step pentatonic tune)
+        const melodyNotes = [
+            523.25, 659.25, 783.99, 659.25,  // C5, E5, G5, E5
+            587.33, 659.25, 783.99, 880.00,  // D5, E5, G5, A5
+            880.00, 783.99, 659.25, 523.25,  // A5, G5, E5, C5
+            587.33, 659.25, 523.25, 392.00   // D5, E5, C5, G4
+        ];
+
+        function playBGMStep() {
+            if (!soundEnabled || !isBGMPlaying) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+
+                const measure = Math.floor(bgmStep / 4) % 4;
+                const currentChord = chords[measure];
+                const stepInMeasure = bgmStep % 4;
+
+                // 1. Bass Note (beats 0 and 2)
+                if (stepInMeasure === 0 || stepInMeasure === 2) {
+                    const bassOsc = audioCtx.createOscillator();
+                    const bassGain = audioCtx.createGain();
+                    bassOsc.type = 'triangle';
+                    bassOsc.frequency.setValueAtTime(currentChord.bass, now);
+                    bassGain.gain.setValueAtTime(0.06, now);
+                    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    bassOsc.connect(bassGain);
+                    bassGain.connect(audioCtx.destination);
+                    bassOsc.start(now);
+                    bassOsc.stop(now + 0.35);
+                }
+
+                // 2. Arpeggio Backing
+                const arpFreq = currentChord.arp[stepInMeasure];
+                const arpOsc = audioCtx.createOscillator();
+                const arpGain = audioCtx.createGain();
+                arpOsc.type = 'sine';
+                arpOsc.frequency.setValueAtTime(arpFreq, now);
+                arpGain.gain.setValueAtTime(0.03, now);
+                arpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                arpOsc.connect(arpGain);
+                arpGain.connect(audioCtx.destination);
+                arpOsc.start(now);
+                arpOsc.stop(now + 0.25);
+
+                // 3. Lead Melody Note
+                const melFreq = melodyNotes[bgmStep % melodyNotes.length];
+                const melOsc = audioCtx.createOscillator();
+                const melGain = audioCtx.createGain();
+                melOsc.type = 'triangle';
+                melOsc.frequency.setValueAtTime(melFreq, now);
+                melGain.gain.setValueAtTime(0.05, now);
+                melGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                melOsc.connect(melGain);
+                melGain.connect(audioCtx.destination);
+                melOsc.start(now);
+                melOsc.stop(now + 0.22);
+
+                bgmStep = (bgmStep + 1) % 16;
+            } catch (e) {
+                console.log("BGM synth error:", e);
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                    osc.frequency.exponentialRampToValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
+                    osc.frequency.exponentialRampToValueAtTime(130.81, audioCtx.currentTime + 0.2); // C3
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.05);
+                }
+            } catch (e) {
+                console.log("Audio synth error:", e);
+            }
+        }
+
+        function playVictoryFanfare() {
+            if (!soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const fanfareNotes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                fanfareNotes.forEach((freq, idx) => {
+                    setTimeout(() => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 0.5);
+                    }, idx * 130);
+                });
+            } catch(e) {}
+        }
+
+        function startBGM() {
+            if (!soundEnabled || isBGMPlaying) return;
+            isBGMPlaying = true;
+            bgmStep = 0;
+            if (bgmTimer) clearInterval(bgmTimer);
+            bgmTimer = setInterval(playBGMStep, 250); // Upbeat tempo
+            updateBgmUI();
+        }
+
+        function stopBGM() {
+            isBGMPlaying = false;
+            if (bgmTimer) clearInterval(bgmTimer);
+            updateBgmUI();
+        }
+
+        function updateBgmUI() {
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled && isBGMPlaying) {
+                icon.className = 'fa-solid fa-music animate-bounce';
+                if (label) label.innerText = 'Musik: ON';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+                if (label) label.innerText = 'Musik: OFF';
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                showToast("🎵 Musik & Suara Diaktifkan", "info");
+                startBGM();
+            } else {
+                showToast("🔇 Musik & Suara Dimatikan", "info");
+                stopBGM();
+            }
+        }
+
+        function addScore(points) {
+            score += points;
+            document.getElementById('score-display').innerText = score;
+        }
+
+        function updateProgress(lvl) {
+            const percent = Math.round((lvl / 6) * 100);
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        function showToast(message, type = 'correct') {
+            const toast = document.getElementById('toast-modal');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.innerText = message;
+            if (type === 'correct') {
+                iconEl.innerText = '✨';
+                playSound('correct');
+            } else if (type === 'wrong') {
+                iconEl.innerText = '❌';
+                playSound('wrong');
+            } else {
+                iconEl.innerText = '💡';
+                playSound('click');
+            }
+
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-32', 'opacity-0');
+            }, 2500);
+        }
+
+        function openInstructions() {
+            playSound('click');
+            document.getElementById('instructions-modal').classList.remove('hidden');
+        }
+
+        function closeInstructions() {
+            playSound('click');
+            document.getElementById('instructions-modal').classList.add('hidden');
+        }
+
+        function hideAllScreens() {
+            document.getElementById('screen-intro').classList.add('hidden');
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`level-${i}`).classList.add('hidden');
+            }
+            document.getElementById('screen-summary').classList.add('hidden');
+        }
+
+        function startGame() {
+            playSound('click');
+            startBGM();
+            currentLevel = 1;
+            hideAllScreens();
+            document.getElementById('level-1').classList.remove('hidden');
+            updateProgress(1);
+            initLevel1();
+        }
+
+        function nextLevel() {
+            playSound('click');
+            currentLevel++;
+            hideAllScreens();
+            updateProgress(currentLevel);
+
+            if (currentLevel === 2) {
+                document.getElementById('level-2').classList.remove('hidden');
+                initLevel2();
+            } else if (currentLevel === 3) {
+                document.getElementById('level-3').classList.remove('hidden');
+                initLevel3();
+            } else if (currentLevel === 4) {
+                document.getElementById('level-4').classList.remove('hidden');
+                initLevel4();
+            } else if (currentLevel === 5) {
+                document.getElementById('level-5').classList.remove('hidden');
+                initLevel5();
+            } else if (currentLevel === 6) {
+                document.getElementById('level-6').classList.remove('hidden');
+                initLevel6();
+            }
+        }
+
+        /* --- STREAMING_CHUNK:Level 1 Science data and handlers... --- */
+        const l1Data = [
+            { id: 'padi', name: '🌾 Padi Sawah', roleId: 'produsen', roleName: 'Produsen (Pembuat Makanan)' },
+            { id: 'belalang', name: '🦗 Belalang', roleId: 'k1', roleName: 'Konsumen I (Herbivora)' },
+            { id: 'katak', name: '🐸 Katak Sawah', roleId: 'k2', roleName: 'Konsumen II (Karnivora)' },
+            { id: 'ular', name: '🐍 Ular Sawah', roleId: 'k3', roleName: 'Konsumen III (Predator Utama)' },
+            { id: 'jamur', name: '🍄 Jamur Dekomposer', roleId: 'pengurai', roleName: 'Pengurai (Dekomposer)' }
+        ];
+
+        let l1SelectedOrganism = null;
+        let l1Matches = {};
+
+        function initLevel1() {
+            l1Matches = {};
+            l1SelectedOrganism = null;
+            
+            // Render Organisms
+            const orgContainer = document.getElementById('l1-organisms');
+            orgContainer.innerHTML = '';
+            l1Data.forEach(item => {
+                orgContainer.innerHTML += `
+                    <button id="l1-org-${item.id}" onclick="selectL1Org('${item.id}')" class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 font-bold p-3.5 rounded-2xl text-left text-slate-800 transition-all flex items-center justify-between">
+                        <span>${item.name}</span>
+                        <span id="badge-org-${item.id}" class="text-xs font-normal text-slate-400">Klik untuk pilih</span>
+                    </button>
+                `;
+            });
+
+            // Render Roles (Shuffled)
+            const rolesContainer = document.getElementById('l1-roles');
+            rolesContainer.innerHTML = '';
+            const shuffledRoles = [...l1Data].sort(() => Math.random() - 0.5);
+            shuffledRoles.forEach(item => {
+                rolesContainer.innerHTML += `
+                    <button id="l1-role-${item.roleId}" onclick="selectL1Role('${item.roleId}')" class="w-full bg-slate-50 hover:bg-slate-100 border-2 border-slate-300 font-bold p-3.5 rounded-2xl text-left text-slate-800 transition-all flex items-center justify-between">
+                        <span>${item.roleName}</span>
+                        <i id="check-role-${item.roleId}" class="fa-regular fa-circle text-slate-300 text-lg"></i>
+                    </button>
+                `;
+            });
+        }
+
+        function selectL1Org(orgId) {
+            playSound('click');
+            l1SelectedOrganism = orgId;
+            l1Data.forEach(item => {
+                const btn = document.getElementById(`l1-org-${item.id}`);
+                if (item.id === orgId) {
+                    btn.classList.add('border-yellow-500', 'bg-yellow-100');
+                } else {
+                    btn.classList.remove('border-yellow-500', 'bg-yellow-100');
+                }
+            });
+        }
+
+        function selectL1Role(roleId) {
+            if (!l1SelectedOrganism) {
+                showToast("Pilih salah satu tumbuhan/hewan di kiri dulu!", "info");
+                return;
+            }
+
+            const targetObj = l1Data.find(d => d.id === l1SelectedOrganism);
+            if (targetObj.roleId === roleId) {
+                playSound('correct');
+                showToast(`Benar! ${targetObj.name} adalah ${targetObj.roleName}`, "correct");
+                
+                l1Matches[l1SelectedOrganism] = roleId;
+                
+                // Style org button
+                const orgBtn = document.getElementById(`l1-org-${l1SelectedOrganism}`);
+                orgBtn.className = "w-full bg-green-200 border-2 border-green-500 font-bold p-3.5 rounded-2xl text-left text-green-900 pointer-events-none flex items-center justify-between";
+                document.getElementById(`badge-org-${l1SelectedOrganism}`).innerText = "✅ Cocok";
+
+                // Style role button
+                const roleBtn = document.getElementById(`l1-role-${roleId}`);
+                roleBtn.className = "w-full bg-green-200 border-2 border-green-500 font-bold p-3.5 rounded-2xl text-left text-green-900 pointer-events-none flex items-center justify-between";
+                document.getElementById(`check-role-${roleId}`).className = "fa-solid fa-circle-check text-green-600 text-lg";
+
+                addScore(20);
+                l1SelectedOrganism = null;
+
+                if (Object.keys(l1Matches).length === l1Data.length) {
+                    const nextBtn = document.getElementById('l1-next-btn');
+                    nextBtn.disabled = false;
+                    nextBtn.className = "pulse-glow bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-8 py-3 rounded-2xl text-base transition-all shadow-lg flex items-center gap-2";
+                    showToast("Hebat! Kamu menyelesaikan Level 1! 🎉", "correct");
+                }
+            } else {
+                playSound('wrong');
+                showToast("Kurang tepat, coba pikirkan perannya kembali!", "wrong");
+            }
+        }
+
+        /* --- STREAMING_CHUNK:Level 2 Engineering data and handlers... --- */
+        const l2CorrectOrder = ['padi', 'belalang', 'katak', 'ular', 'jamur'];
+        let l2UserOrder = [null, null, null, null, null];
+        let l2SelectedCard = null;
+
+        const l2CardsData = [
+            { id: 'belalang', name: '🦗 Belalang', icon: '🦗' },
+            { id: 'padi', name: '🌾 Padi Sawah', icon: '🌾' },
+            { id: 'ular', name: '🐍 Ular Sawah', icon: '🐍' },
+            { id: 'jamur', name: '🍄 Jamur', icon: '🍄' },
+            { id: 'katak', name: '🐸 Katak Sawah', icon: '🐸' }
+        ];
+
+        function initLevel2() {
+            l2UserOrder = [null, null, null, null, null];
+            l2SelectedCard = null;
+            renderLevel2();
+        }
+
+        function renderLevel2() {
+            // Render Slots
+            const slotsContainer = document.getElementById('l2-target-slots');
+            slotsContainer.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const filledItem = l2CardsData.find(c => c.id === l2UserOrder[i]);
+                slotsContainer.innerHTML += `
+                    <div onclick="placeCardInSlot(${i})" class="drop-zone min-h-[110px] bg-amber-50/50 border-2 border-dashed ${filledItem ? 'border-amber-500 bg-amber-100' : 'border-amber-300'} rounded-2xl p-2 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-amber-100/50">
+                        <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider mb-1">Slot ${i + 1}</span>
+                        ${filledItem ? `
+                            <span class="text-3xl mb-1">${filledItem.icon}</span>
+                            <span class="text-xs font-bold text-amber-900">${filledItem.name}</span>
+                        ` : `
+                            <span class="text-xs text-slate-400 font-bold">Ketuk Di Sini</span>
+                        `}
+                    </div>
+                `;
+            }
+
+            // Render Pool
+            const poolContainer = document.getElementById('l2-card-pool');
+            poolContainer.innerHTML = '';
+            l2CardsData.forEach(card => {
+                const isPlaced = l2UserOrder.includes(card.id);
+                if (!isPlaced) {
+                    const isSelected = l2SelectedCard === card.id;
+                    poolContainer.innerHTML += `
+                        <button onclick="selectL2Card('${card.id}')" class="bg-white border-2 ${isSelected ? 'border-amber-500 ring-2 ring-amber-400' : 'border-slate-300'} hover:border-amber-400 p-3 rounded-2xl text-center shadow-sm font-bold text-slate-800 transition-all flex items-center gap-2">
+                            <span class="text-2xl">${card.icon}</span>
+                            <span class="text-xs">${card.name}</span>
+                        </button>
+                    `;
+                }
+            });
+        }
+
+        function selectL2Card(cardId) {
+            playSound('click');
+            l2SelectedCard = cardId;
+            renderLevel2();
+        }
+
+        function placeCardInSlot(slotIdx) {
+            playSound('click');
+            if (!l2SelectedCard) {
+                if (l2UserOrder[slotIdx]) {
+                    l2UserOrder[slotIdx] = null;
+                    renderLevel2();
+                } else {
+                    showToast("Pilih salah satu kartu di kotak bawah terlebih dahulu!", "info");
+                }
+                return;
+            }
+
+            l2UserOrder[slotIdx] = l2SelectedCard;
+            l2SelectedCard = null;
+            renderLevel2();
+        }
+
+        function resetLevel2() {
+            playSound('click');
+            initLevel2();
+        }
+
+        function checkLevel2() {
+            if (l2UserOrder.includes(null)) {
+                showToast("Isi kelima slot urutan terlebih dahulu!", "wrong");
+                return;
+            }
+
+            const isCorrect = JSON.stringify(l2UserOrder) === JSON.stringify(l2CorrectOrder);
+            if (isCorrect) {
+                playSound('correct');
+                addScore(100);
+                showToast("Luar Biasa! Urutan rantai makananmu sempurna! 🌾➡️🦗➡️🐸➡️🐍➡️🍄", "correct");
+                setTimeout(() => {
+                    nextLevel();
+                }, 1500);
+            } else {
+                playSound('wrong');
+                showToast("Urutan masih belum pas. Pikirkan aliran energi dari produsen ke konsumen!", "wrong");
+            }
+        }
+
+        /* --- STREAMING_CHUNK:Level 3 Technology data and handlers... --- */
+        const l3Questions = [
+            {
+                icon: "🌳",
+                question: "Pohon & Tumbuhan hijau membuat makanannya sendiri melalui fotosintesis. Tumbuhan berperan sebagai?",
+                options: ["Produsen", "Konsumen I", "Konsumen II", "Pengurai"],
+                answer: 0
+            },
+            {
+                icon: "🐇",
+                question: "Kelinci hanya memakan rumput dan dedaunan. Dalam rantai makanan kelinci adalah?",
+                options: ["Produsen", "Konsumen Herbivora", "Pengurai", "Predator Puncak"],
+                answer: 1
+            },
+            {
+                icon: "🦅",
+                question: "Elang memakan ular dan bangkai hewan lain. Elang menduduki tingkat?",
+                options: ["Produsen", "Konsumen I", "Konsumen Puncak (Predator)", "Pengurai"],
+                answer: 2
+            },
+            {
+                icon: "🦠",
+                question: "Bakteri dan Jamur menguraikan sisa makhluk hidup mati menjadi unsur hara tanah. Mereka dinamakan?",
+                options: ["Pengurai (Dekomposer)", "Produsen", "Konsumen Utama", "Hama"],
+                answer: 0
+            }
+        ];
+
+        let l3CurrentIdx = 0;
+
+        function initLevel3() {
+            l3CurrentIdx = 0;
+            renderL3Question();
+        }
+
+        function renderL3Question() {
+            const data = l3Questions[l3CurrentIdx];
+            document.getElementById('l3-question-counter').innerText = `${l3CurrentIdx + 1} / ${l3Questions.length}`;
+            document.getElementById('l3-icon').innerText = data.icon;
+            document.getElementById('l3-question-text').innerText = data.question;
+            document.getElementById('l3-next-btn').classList.add('hidden');
+
+            const optionsContainer = document.getElementById('l3-options');
+            optionsContainer.innerHTML = '';
+            data.options.forEach((opt, idx) => {
+                optionsContainer.innerHTML += `
+                    <button id="l3-opt-${idx}" onclick="answerL3(${idx})" class="w-full bg-white hover:bg-sky-50 border-2 border-slate-200 p-4 rounded-2xl text-left font-bold text-slate-800 transition-all shadow-sm">
+                        ${String.fromCharCode(65 + idx)}. ${opt}
+                    </button>
+                `;
+            });
+        }
+
+        function answerL3(optIdx) {
+            const data = l3Questions[l3CurrentIdx];
+            const isCorrect = optIdx === data.answer;
+
+            for (let i = 0; i < data.options.length; i++) {
+                const btn = document.getElementById(`l3-opt-${i}`);
+                btn.disabled = true;
+                if (i === data.answer) {
+                    btn.className = "w-full bg-emerald-100 border-2 border-emerald-500 p-4 rounded-2xl text-left font-bold text-emerald-900";
+                } else if (i === optIdx && !isCorrect) {
+                    btn.className = "w-full bg-rose-100 border-2 border-rose-500 p-4 rounded-2xl text-left font-bold text-rose-900";
+                }
+            }
+
+            if (isCorrect) {
+                playSound('correct');
+                addScore(25);
+                showToast("Jawaban Tepat Sekali! 👏", "correct");
+            } else {
+                playSound('wrong');
+                showToast("Kurang tepat, perhatikan jawaban yang benar!", "wrong");
+            }
+
+            document.getElementById('l3-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            playSound('click');
+            l3CurrentIdx++;
+            if (l3CurrentIdx < l3Questions.length) {
+                renderL3Question();
+            } else {
+                showToast("Selamat, Kuis Teknologi Selesai!", "correct");
+                nextLevel();
+            }
+        }
+
+        /* --- STREAMING_CHUNK:Level 4 Reading & Reasoning data and handlers... --- */
+        const l4QuestionsData = [
+            {
+                q: "1. Apa yang akan terjadi pada populasi Katak jika seluruh Ular Sawah punah?",
+                options: [
+                    "Populasi Katak bertambah sangat banyak karena tidak ada yang memangsa.",
+                    "Populasi Katak langsung punah.",
+                    "Populasi Katak tidak mengalami perubahan."
+                ],
+                correct: 0
+            },
+            {
+                q: "2. Karena jumlah Katak menjadi sangat banyak, bagaimana nasib Belalang?",
+                options: [
+                    "Belalang bertambah semakin banyak.",
+                    "Jumlah Belalang akan habis/berkurang drastis dimakan Katak.",
+                    "Belalang berubah menjadi produsen."
+                ],
+                correct: 1
+            },
+            {
+                q: "3. Apa dampak akhirnya bagi Pak Tani dan tanaman Padi?",
+                options: [
+                    "Padi rusak karena Belalang habis dimakan Katak.",
+                    "Keseimbangan ekosistem terganggu dan panen terancam gagal.",
+                    "Keseimbangan alam makin bagus."
+                ],
+                correct: 1
+            }
+        ];
+
+        let l4Answers = [null, null, null];
+
+        function initLevel4() {
+            l4Answers = [null, null, null];
+            const container = document.getElementById('l4-questions');
+            container.innerHTML = '';
+
+            l4QuestionsData.forEach((item, qIdx) => {
+                let optionsHtml = '';
+                item.options.forEach((opt, oIdx) => {
+                    optionsHtml += `
+                        <label class="flex items-center gap-3 p-3 bg-slate-50 border-2 border-slate-200 rounded-xl cursor-pointer hover:bg-purple-50 transition-all">
+                            <input type="radio" name="l4_q_${qIdx}" value="${oIdx}" onclick="l4Answers[${qIdx}] = ${oIdx}" class="accent-purple-600 w-4 h-4">
+                            <span class="text-xs md:text-sm text-slate-700 font-bold">${opt}</span>
+                        </label>
+                    `;
+                });
+
+                container.innerHTML += `
+                    <div class="bg-white border-2 border-slate-200 p-4 rounded-2xl shadow-sm">
+                        <h4 class="font-bold text-slate-800 text-sm mb-3">${item.q}</h4>
+                        <div class="space-y-2">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function checkLevel4() {
+            if (l4Answers.includes(null)) {
+                showToast("Jawab semua 3 pertanyaan analisis lebih dahulu!", "wrong");
+                return;
+            }
+
+            let correctCount = 0;
+            l4QuestionsData.forEach((item, idx) => {
+                if (l4Answers[idx] === item.correct) {
+                    correctCount++;
+                }
+            });
+
+            if (correctCount === 3) {
+                playSound('correct');
+                addScore(100);
+                showToast("Analisis Penalaran Luar Biasa Tepat! 🧠", "correct");
+                setTimeout(() => nextLevel(), 1500);
+            } else {
+                playSound('wrong');
+                showToast(`Kamu benar ${correctCount} dari 3. Coba periksa kembali penalaranmu!`, "wrong");
+            }
+        }
+
+        /* --- STREAMING_CHUNK:Level 5 Mathematics data and handlers... --- */
+        const l5MathQuestions = [
+            {
+                q: "1. Berapakah jumlah gabungan populasi hewan (Rusa + Serigala)?",
+                answer: "50"
+            },
+            {
+                q: "2. Jika populasi Rusa bertambah 2 kali lipat, berapa jumlah Rusa sekarang?",
+                answer: "80"
+            },
+            {
+                q: "3. Berapa selisih antara populasi Pohon dengan populasi Jamur?",
+                answer: "60"
+            }
+        ];
+
+        function initLevel5() {
+            const container = document.getElementById('l5-questions');
+            container.innerHTML = '';
+            l5MathQuestions.forEach((item, idx) => {
+                container.innerHTML += `
+                    <div class="bg-white border-2 border-slate-200 p-4 rounded-2xl shadow-sm">
+                        <label class="block font-bold text-slate-800 text-xs md:text-sm mb-2">${item.q}</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="l5-ans-${idx}" placeholder="Tulis angka..." class="w-full px-4 py-2 border-2 border-slate-300 rounded-xl font-bold text-blue-900 focus:border-blue-500 focus:outline-none">
+                            <span class="text-xs text-slate-400 font-bold self-center">Ekor/Batang</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function checkLevel5() {
+            let allCorrect = true;
+            l5MathQuestions.forEach((item, idx) => {
+                const inputVal = document.getElementById(`l5-ans-${idx}`).value.trim();
+                if (inputVal !== item.answer) {
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                playSound('correct');
+                addScore(100);
+                showToast("Hebat! Perhitungan Matematika Populasi Akurat! 📐", "correct");
+                setTimeout(() => nextLevel(), 1500);
+            } else {
+                playSound('wrong');
+                showToast("Ada hasil hitungan yang kurang tepat. Periksa diagram kembali!", "wrong");
+            }
+        }
+
+        /* --- STREAMING_CHUNK:Level 6 Art project data and handlers... --- */
+        const l6Options = {
+            produsen: [
+                { id: 'padi', name: '🌾 Padi' },
+                { id: 'pohon', name: '🌳 Pohon' },
+                { id: 'rumput', name: '🌿 Rumput' },
+                { id: 'fitoplankton', name: '🪸 Fitoplankton' }
+            ],
+            k1: [
+                { id: 'belalang', name: '🦗 Belalang' },
+                { id: 'kelinci', name: '🐇 Kelinci' },
+                { id: 'ulat', name: '🐛 Ulat' },
+                { id: 'ikan_kecil', name: '🐟 Ikan Kecil' }
+            ],
+            k2: [
+                { id: 'katak', name: '🐸 Katak' },
+                { id: 'burung', name: '🐦 Burung' },
+                { id: 'rubah', name: '🦊 Rubah' },
+                { id: 'ikan_sedang', name: '🐠 Ikan Sedang' }
+            ],
+            k3: [
+                { id: 'ular', name: '🐍 Ular' },
+                { id: 'elang', name: '🦅 Elang' },
+                { id: 'harimau', name: '🐯 Harimau' },
+                { id: 'hiu', name: '🦈 Hiu' }
+            ],
+            pengurai: [
+                { id: 'jamur', name: '🍄 Jamur' },
+                { id: 'bakteri', name: '🦠 Bakteri' },
+                { id: 'cacing', name: '🪱 Cacing' }
+            ]
+        };
+
+        let l6Selections = {
+            produsen: l6Options.produsen[0],
+            k1: l6Options.k1[0],
+            k2: l6Options.k2[0],
+            k3: l6Options.k3[0],
+            pengurai: l6Options.pengurai[0]
+        };
+
+        function initLevel6() {
+            renderL6Selectors();
+            renderL6Preview();
+        }
+
+        function setEcoName(name) {
+            playSound('click');
+            document.getElementById('l6-eco-name').value = name;
+        }
+
+        function selectL6Organism(role, itemIdx) {
+            playSound('click');
+            l6Selections[role] = l6Options[role][itemIdx];
+            renderL6Selectors();
+            renderL6Preview();
+        }
+
+        function renderL6Selectors() {
+            const container = document.getElementById('l6-role-selectors');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const rolesConfig = [
+                { key: 'produsen', label: 'Produsen' },
+                { key: 'k1', label: 'Konsumen I' },
+                { key: 'k2', label: 'Konsumen II' },
+                { key: 'k3', label: 'Konsumen III' },
+                { key: 'pengurai', label: 'Pengurai' }
+            ];
+
+            rolesConfig.forEach(r => {
+                const options = l6Options[r.key];
+                const currentSel = l6Selections[r.key];
+                
+                let optsHtml = '';
+                options.forEach((opt, idx) => {
+                    const isSelected = currentSel.id === opt.id;
+                    optsHtml += `
+                        <button onclick="selectL6Organism('${r.key}', ${idx})" class="w-full text-left p-2 rounded-xl text-xs font-bold border-2 transition-all ${isSelected ? 'bg-pink-100 border-pink-500 text-pink-900 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'} mb-1.5 flex items-center justify-between">
+                            <span>${opt.name}</span>
+                            ${isSelected ? '<i class="fa-solid fa-circle-check text-pink-600 text-xs"></i>' : ''}
+                        </button>
+                    `;
+                });
+
+                container.innerHTML += `
+                    <div class="bg-white border-2 border-slate-200 p-3 rounded-2xl shadow-sm">
+                        <label class="block text-[11px] font-black text-pink-700 uppercase tracking-wider mb-2 border-b pb-1 border-pink-100">${r.label}</label>
+                        <div>${optsHtml}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderL6Preview() {
+            const container = document.getElementById('l6-chain-preview');
+            if (!container) return;
+
+            const items = [
+                { label: 'Produsen', val: l6Selections.produsen.name, bg: 'border-emerald-400 text-emerald-900' },
+                { label: 'Konsumen I', val: l6Selections.k1.name, bg: 'border-amber-400 text-amber-900' },
+                { label: 'Konsumen II', val: l6Selections.k2.name, bg: 'border-orange-400 text-orange-900' },
+                { label: 'Konsumen III', val: l6Selections.k3.name, bg: 'border-rose-400 text-rose-900' },
+                { label: 'Pengurai', val: l6Selections.pengurai.name, bg: 'border-purple-400 text-purple-900' }
+            ];
+
+            let html = '';
+            items.forEach((item, idx) => {
+                html += `
+                    <div class="bg-white border-2 ${item.bg} p-2.5 rounded-2xl font-bold text-xs shadow-sm text-center min-w-[90px]">
+                        <div class="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 mb-0.5">${item.label}</div>
+                        <div class="text-sm font-black">${item.val}</div>
+                    </div>
+                `;
+                if (idx < items.length - 1) {
+                    html += `<div class="text-pink-500 font-bold text-sm">➡️</div>`;
+                }
+            });
+
+            container.innerHTML = html;
+        }
+
+        function finishGame() {
+            const ecoName = document.getElementById('l6-eco-name').value.trim();
+            const ecoPledge = document.getElementById('l6-eco-pledge').value.trim();
+
+            if (!ecoName) {
+                showToast("Beri nama untuk ekosistem buatanmu dulu!", "wrong");
+                return;
+            }
+
+            playSound('correct');
+            playVictoryFanfare();
+            addScore(100);
+
+            if (ecoPledge) {
+                document.getElementById('summary-pledge-text').innerText = `"${ecoPledge}" - Penjaga ${ecoName}`;
+            }
+
+            hideAllScreens();
+            document.getElementById('screen-summary').classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+            updateProgress(6);
+
+            // Trigger Confetti
+            if (window.confetti) {
+                confetti({
+                    particleCount: 150,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function restartGame() {
+            playSound('click');
+            score = 0;
+            document.getElementById('score-display').innerText = '0';
+            startGame();
+        }
+
+        // Initialize on window load
+        window.onload = function() {
+            console.log("Eco Ranger Game Initialized Successfully!");
+        };
+    </script>
+</body>
+</html>
